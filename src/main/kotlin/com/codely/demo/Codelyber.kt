@@ -4,6 +4,9 @@ import java.time.LocalDate
 
 fun main() {
     println("Please enter a date with the format <yyyy-MM-dd>")
-    val input = LocalDate.parse(readln())
-    println("You wrote $input ${input.dayOfWeek}")
+    val readLine: String? = null
+    readLine?.let {
+        val input = LocalDate.parse(readLine)
+        println("You wrote $input ${input.dayOfWeek}")
+    }
 }
