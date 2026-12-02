@@ -1,14 +1,18 @@
-import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
-    kotlin("jvm") version "1.9.10"
-    id("com.diffplug.spotless") version "6.22.0"
+    kotlin("jvm") version "2.5.0"
+    id("com.diffplug.spotless") version "8.12.0"
     application
 }
 
 group = "com.codely"
 version = "0.0.1-SNAPSHOT"
-java.sourceCompatibility = JavaVersion.VERSION_17
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
 
 repositories {
     mavenCentral()
@@ -17,19 +21,21 @@ repositories {
 dependencies {
     implementation(platform("org.jetbrains.kotlin:kotlin-bom"))
     implementation("org.jetbrains.kotlin:kotlin-reflect")
-    implementation("org.jetbrains.kotlin:kotlin-stdlib-jdk8")
-    implementation("com.diffplug.spotless:spotless-plugin-gradle:6.22.0")
+    implementation("org.jetbrains.kotlin:kotlin-stdlib")
+    implementation("com.diffplug.spotless:spotless-plugin-gradle:8.12.0")
 
     testImplementation("org.jetbrains.kotlin:kotlin-test")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
+
 application {
     mainClass.set("com.codely.demo.CodelyberKt")
 }
 
-tasks.withType<KotlinCompile> {
-    kotlinOptions {
-        freeCompilerArgs = listOf("-Xjsr305=strict")
-        jvmTarget = "17"
+kotlin {
+    compilerOptions {
+        freeCompilerArgs.add("-Xjsr305=strict")
+        jvmTarget.set(JvmTarget.JVM_17)
     }
 }
 
@@ -40,7 +46,7 @@ tasks.withType<Test> {
 spotless {
     kotlin {
         ktlint()
-            .userData(
+            .editorConfigOverride(
                 mapOf(
                     "insert_final_newline" to "true",
                 ),
