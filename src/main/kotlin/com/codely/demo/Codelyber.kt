@@ -17,15 +17,17 @@ fun main() {
         }
     }?.also {
         println("You wrote $it")
-    }.run {
-        with(Period.between(this, LocalDate.now())) {
-            when {
-                years > 0 -> println("The difference between the date you wrote and today is $years years")
-                months > 0 -> println("The difference between the date you wrote and today is $months months")
-                days > 0 -> println("The difference between the date you wrote and today is $days days")
-            }
-        }
+    }?.run {
+        calculateDifference()
     }
 }
 
 fun supportNullableString(line: String?) = line
+
+private fun LocalDate.calculateDifference() = with(Period.between(this, LocalDate.now())) {
+    when {
+        years > 0 -> println("The difference between the date you wrote and today is $years years")
+        months > 0 -> println("The difference between the date you wrote and today is $months months")
+        days > 0 -> println("The difference between the date you wrote and today is $days days")
+    }
+}
