@@ -2,16 +2,23 @@ package com.codely.demo
 
 import java.time.LocalDate
 import java.time.Period
+import kotlin.system.exitProcess
 
 fun main() {
     println("Please enter your birthday with the format <yyyy-MM-dd>")
-    supportNullableString(readln()).takeUnless {
-        it.isNullOrEmpty() || it.isBlank()
-    }?.let { line ->
-        val input = LocalDate.parse(line).also {
-            println("You wrote $it")
+    supportNullableString(readln()).takeIf {
+        !it.isNullOrEmpty() && it.isNotBlank()
+    }?.let {
+        LocalDate.parse(it)
+    }.apply {
+        if (this == null) {
+            println("The date is not valid")
+            exitProcess(1)
         }
-        with(Period.between(input, LocalDate.now())) {
+    }?.also {
+        println("You wrote $it")
+    }.run {
+        with(Period.between(this, LocalDate.now())) {
             println("The difference between the date you wrote and today is ${this.years}")
         }
     }
