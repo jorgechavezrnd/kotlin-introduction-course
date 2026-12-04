@@ -4,19 +4,7 @@ import java.time.LocalDate
 import java.time.Period
 import kotlin.system.exitProcess
 
-class Reader {
-    fun read() = readlnOrNull()
-}
-
-class Writer {
-    fun write(message: String) = println(message)
-}
-
-class Clock {
-    fun now(): LocalDate = LocalDate.now()
-}
-
-class App(private val reader: Reader, private val writer: Writer, private val clock: Clock) {
+class App(private val reader: Reader, private val writer: Writer) {
     fun execute() {
         writer.write("Please enter your birthday with the format <yyyy-MM-dd>")
         val line = reader.read()
@@ -44,7 +32,7 @@ class App(private val reader: Reader, private val writer: Writer, private val cl
         writer.write("Bye!")
     }
 
-    private fun LocalDate.calculateDifferenceUntilToday() = with(Period.between(this, clock.now())) {
+    private fun LocalDate.calculateDifferenceUntilToday() = with(Period.between(this, LocalDate.now())) {
         when {
             years > 0 -> writer.write("The difference between the date you wrote and today is $years years")
             months > 0 -> writer.write("The difference between the date you wrote and today is $months months")

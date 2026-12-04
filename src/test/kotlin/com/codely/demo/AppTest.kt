@@ -2,19 +2,32 @@ package com.codely.demo
 
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.mockkStatic
+import io.mockk.unmockkAll
 import io.mockk.verify
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
 
-class AppTestWithMockk {
+class AppTest {
+    @BeforeEach
+    fun setUp() {
+        mockkStatic(LocalDate::class)
+        every { LocalDate.now() } returns LocalDate.of(2021, 8, 31)
+    }
+
+    @AfterEach
+    fun tearDown() {
+        unmockkAll()
+    }
+
     @Test
     fun `should calculate the difference and return 31 years`() {
         val reader = mockk<Reader>()
         val writer = mockk<Writer>(relaxed = true)
-        val clock = mockk<Clock>()
-        val app = App(reader, writer, clock)
+        val app = App(reader, writer)
         every { reader.read() } returns "1990-08-31"
-        every { clock.now() } returns LocalDate.parse("2021-08-31")
 
         app.execute()
 
@@ -25,10 +38,8 @@ class AppTestWithMockk {
     fun `should calculate the difference and return 11 months`() {
         val reader = mockk<Reader>()
         val writer = mockk<Writer>(relaxed = true)
-        val clock = mockk<Clock>()
-        val app = App(reader, writer, clock)
+        val app = App(reader, writer)
         every { reader.read() } returns "2020-09-01"
-        every { clock.now() } returns LocalDate.parse("2021-08-31")
 
         app.execute()
 
@@ -39,10 +50,8 @@ class AppTestWithMockk {
     fun `should calculate the difference and return 2 days`() {
         val reader = mockk<Reader>()
         val writer = mockk<Writer>(relaxed = true)
-        val clock = mockk<Clock>()
-        val app = App(reader, writer, clock)
+        val app = App(reader, writer)
         every { reader.read() } returns "2021-08-29"
-        every { clock.now() } returns LocalDate.parse("2021-08-31")
 
         app.execute()
 
@@ -53,8 +62,7 @@ class AppTestWithMockk {
     fun `fail when the introduced date is empty`() {
         val reader = mockk<Reader>()
         val writer = mockk<Writer>(relaxed = true)
-        val clock = mockk<Clock>()
-        val app = App(reader, writer, clock)
+        val app = App(reader, writer)
         every { reader.read() } returns ""
 
         app.execute()
@@ -66,8 +74,7 @@ class AppTestWithMockk {
     fun `fail when the introduced date is blank`() {
         val reader = mockk<Reader>()
         val writer = mockk<Writer>(relaxed = true)
-        val clock = mockk<Clock>()
-        val app = App(reader, writer, clock)
+        val app = App(reader, writer)
         every { reader.read() } returns " "
 
         app.execute()
