@@ -22,9 +22,14 @@ dependencies {
     implementation(platform("org.jetbrains.kotlin:kotlin-bom"))
     implementation("org.jetbrains.kotlin:kotlin-reflect")
     implementation("org.jetbrains.kotlin:kotlin-stdlib")
-    implementation("com.diffplug.spotless:spotless-plugin-gradle:8.12.0")
 
     testImplementation("org.jetbrains.kotlin:kotlin-test")
+    testImplementation("io.mockk:mockk:1.14.13")
+    constraints {
+        testImplementation("org.objenesis:objenesis:3.6") {
+            because("CVE-2026-116486: objenesis < 3.6 type confusion")
+        }
+    }
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
@@ -41,6 +46,7 @@ kotlin {
 
 tasks.withType<Test> {
     useJUnitPlatform()
+    jvmArgs("-XX:+EnableDynamicAgentLoading", "-Xshare:off")
 }
 
 spotless {
