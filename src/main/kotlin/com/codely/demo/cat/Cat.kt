@@ -21,6 +21,15 @@ data class Cat(
         LILAC,
         FAWN,
         WHITE,
+        ;
+
+        companion object {
+            fun from(value: String?) = if (value.isNullOrBlank() || value.isEmpty()) {
+                throw InvalidColor(value)
+            } else {
+                valueOf(value.uppercase())
+            }
+        }
     }
 
     companion object {

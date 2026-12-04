@@ -8,39 +8,33 @@ import java.util.UUID
 
 class CatCreator(val reader: Reader, val writer: Writer, val clock: Clock, private val repository: CatRepository) {
     fun create(): Cat {
-        writer.write("Please enter an id for your cat")
-        val id = reader.read()
-        writer.write("Please enter the name of your cat")
-        val name = reader.read()
-        writer.write("Please enter where your cat came from")
-        val origin = reader.read()
-        writer.write("Is your cat vaccinated?")
-        val vaccinated = reader.read()
-        writer.write("What is the color of your cat?")
-        val color = reader.read()
-        writer.write("When did your cat birth?")
-        val birthDate = reader.read()
+        val id = obtainInput("Please enter an id for your cat")
+        val name = Name.from(obtainInput("Please enter the name of your cat"))
+        val origin = obtainInput("Please enter where your cat came from")
+        val vaccinated = obtainInput("Is your cat vaccinated?")
+        val color = obtainInput("What is the color of your cat?")
+        val birthDate = obtainInput("When did your cat birth?")
 
-        if (name.isNullOrBlank() || name.isEmpty() || origin.isNullOrEmpty() || origin.isBlank() || vaccinated.isNullOrEmpty() || vaccinated.isBlank() || birthDate.isNullOrEmpty() || birthDate.isBlank() || color.isNullOrEmpty() || color.isBlank()) {
-            throw IllegalArgumentException()
+        if (origin.isNullOrEmpty() || origin.isBlank()) {
+            throw InvalidOrigin(origin)
         }
 
         val cat = if (vaccinated.toBoolean()) {
             Cat.vaccinatedWith(
                 id = UUID.fromString(id),
-                name = name,
+                name = name.value,
                 origin = origin,
                 birthDate = LocalDate.parse(birthDate),
-                color = color,
+                color = Cat.Color.from(color).name,
                 createdAt = clock.now(),
             )
         } else {
             Cat.notVaccinatedWith(
                 id = UUID.fromString(id),
-                name = name,
+                name = name.value,
                 origin = origin,
                 birthDate = LocalDate.parse(birthDate),
-                color = color,
+                color = Cat.Color.from(color).name,
                 createdAt = clock.now(),
             )
         }
@@ -49,4 +43,6 @@ class CatCreator(val reader: Reader, val writer: Writer, val clock: Clock, priva
 
         return cat
     }
+
+    private fun obtainInput(message: String) = writer.write(message).run { reader.read() }
 }
