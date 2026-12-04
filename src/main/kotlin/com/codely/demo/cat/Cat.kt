@@ -8,7 +8,6 @@ data class Cat(
     val name: String,
     val origin: String,
     val vaccinated: Boolean,
-    val dewormed: Boolean,
     val birthDate: LocalDate,
     val createdAt: LocalDate,
 ) {
@@ -17,7 +16,6 @@ data class Cat(
             id: UUID,
             name: String,
             origin: String,
-            dewormed: Boolean,
             birthDate: LocalDate,
             createdAt: LocalDate,
         ) = Cat(
@@ -25,7 +23,6 @@ data class Cat(
             name = name,
             origin = origin,
             vaccinated = true,
-            dewormed = dewormed,
             birthDate = birthDate,
             createdAt = createdAt,
         )
@@ -34,7 +31,6 @@ data class Cat(
             id: UUID,
             name: String,
             origin: String,
-            dewormed: Boolean,
             birthDate: LocalDate,
             createdAt: LocalDate,
         ) = Cat(
@@ -42,7 +38,6 @@ data class Cat(
             name = name,
             origin = origin,
             vaccinated = false,
-            dewormed = dewormed,
             birthDate = birthDate,
             createdAt = createdAt,
         )

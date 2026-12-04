@@ -6,7 +6,7 @@ import com.codely.demo.shared.Writer
 import java.time.LocalDate
 import java.util.UUID
 
-class CatCreator(val reader: Reader, val writer: Writer, val clock: Clock) {
+class CatCreator(val reader: Reader, val writer: Writer, val clock: Clock, private val repository: CatRepository) {
     fun create(): Cat {
         writer.write("Please enter an id for your cat")
         val id = reader.read()
@@ -16,23 +16,24 @@ class CatCreator(val reader: Reader, val writer: Writer, val clock: Clock) {
         val origin = reader.read()
         writer.write("Is your cat vaccinated?")
         val vaccinated = reader.read()
-        writer.write("Is your cat dewormed?")
-        val dewormed = reader.read()
         writer.write("When did your cat birth?")
         val birthDate = reader.read()
 
-        if (name.isNullOrBlank() || name.isEmpty() || origin.isNullOrEmpty() || origin.isBlank() || vaccinated.isNullOrEmpty() || vaccinated.isBlank() || dewormed.isNullOrEmpty() || dewormed.isBlank() || birthDate.isNullOrEmpty() || birthDate.isBlank()) {
+        if (name.isNullOrBlank() || name.isEmpty() || origin.isNullOrEmpty() || origin.isBlank() || vaccinated.isNullOrEmpty() || vaccinated.isBlank() || birthDate.isNullOrEmpty() || birthDate.isBlank()) {
             throw IllegalArgumentException()
         }
 
-        return Cat(
+        val cat = Cat(
             id = UUID.fromString(id),
             name = name,
             origin = origin,
             vaccinated = vaccinated.toBoolean(),
-            dewormed = dewormed.toBoolean(),
             birthDate = LocalDate.parse(birthDate),
             createdAt = clock.now(),
         )
+
+        repository.save(cat)
+
+        return cat
     }
 }

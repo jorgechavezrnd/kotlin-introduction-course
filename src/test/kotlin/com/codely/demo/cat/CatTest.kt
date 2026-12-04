@@ -9,7 +9,6 @@ class CatTest {
     private val id = "92efe4c8-fab9-4cb0-82d9-5c75eeca2dc1"
     private val name = "Mandarina"
     private val origin = "Shelter"
-    private val dewormed = true
     private val birthDate = "2019-01-01"
     private val fixedDate = LocalDate.of(2021, 8, 31)
 
@@ -19,7 +18,6 @@ class CatTest {
             id = UUID.fromString(id),
             name = name,
             origin = origin,
-            dewormed = dewormed,
             birthDate = LocalDate.parse(birthDate),
             createdAt = fixedDate,
         )
@@ -28,7 +26,6 @@ class CatTest {
             name = name,
             origin = origin,
             vaccinated = true,
-            dewormed = dewormed,
             birthDate = LocalDate.parse(birthDate),
             createdAt = fixedDate,
         )
@@ -42,7 +39,6 @@ class CatTest {
             id = UUID.fromString(id),
             name = name,
             origin = origin,
-            dewormed = dewormed,
             birthDate = LocalDate.parse(birthDate),
             createdAt = fixedDate,
         )
@@ -51,7 +47,6 @@ class CatTest {
             name = name,
             origin = origin,
             vaccinated = false,
-            dewormed = dewormed,
             birthDate = LocalDate.parse(birthDate),
             createdAt = fixedDate,
         )
