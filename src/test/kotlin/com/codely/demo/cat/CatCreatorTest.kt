@@ -16,28 +16,59 @@ internal class CatCreatorTest {
     private val name = "Mandarina"
     private val origin = "Shelter"
     private val vaccinated = "true"
+    private val notVaccinated = "false"
     private val birthDate = "2019-01-01"
+    private val color = "red"
     private val fixedDate = LocalDate.of(2021, 8, 31)
 
     @Test
-    fun `should create a cat`() {
+    fun `should create a vaccinated cat`() {
         val reader = mockk<Reader>()
         val writer = mockk<Writer>(relaxed = true)
         val clock = mockk<Clock>()
         val repository = InMemoryCatRepository()
         every { clock.now() } returns fixedDate
-        every { reader.read() } returns id andThen name andThen origin andThen vaccinated andThen birthDate
+        every { reader.read() } returns id andThen name andThen origin andThen vaccinated andThen color andThen birthDate
 
         val creator = CatCreator(reader, writer, clock, repository)
         creator.create()
 
-        val expectedCat = Cat(
-            UUID.fromString(id),
-            name,
-            origin,
-            vaccinated.toBoolean(),
-            LocalDate.parse(birthDate),
-            fixedDate,
+        val expectedCat = Cat.vaccinatedWith(
+            id = UUID.fromString(id),
+            name = name,
+            origin = origin,
+            color = color,
+            birthDate = LocalDate.parse(birthDate),
+            createdAt = fixedDate,
+        )
+
+        assertEquals(
+            mapOf(
+                expectedCat.id to expectedCat,
+            ),
+            repository.findAll(),
+        )
+    }
+
+    @Test
+    fun `should create a not vaccinated cat`() {
+        val reader = mockk<Reader>()
+        val writer = mockk<Writer>(relaxed = true)
+        val clock = mockk<Clock>()
+        val repository = InMemoryCatRepository()
+        every { clock.now() } returns fixedDate
+        every { reader.read() } returns id andThen name andThen origin andThen notVaccinated andThen color andThen birthDate
+
+        val creator = CatCreator(reader, writer, clock, repository)
+        creator.create()
+
+        val expectedCat = Cat.notVaccinatedWith(
+            id = UUID.fromString(id),
+            name = name,
+            origin = origin,
+            color = color,
+            birthDate = LocalDate.parse(birthDate),
+            createdAt = fixedDate,
         )
 
         assertEquals(
@@ -75,7 +106,7 @@ internal class CatCreatorTest {
     }
 
     @Test
-    fun `should fail creating a cat without origin`() {
+    fun `should fail creating a cat without shelter`() {
         val reader = mockk<Reader>()
         val writer = mockk<Writer>(relaxed = true)
         val clock = mockk<Clock>()
@@ -88,7 +119,7 @@ internal class CatCreatorTest {
     }
 
     @Test
-    fun `should fail creating a cat with empty origin`() {
+    fun `should fail creating a cat with empty shelter`() {
         val reader = mockk<Reader>()
         val writer = mockk<Writer>(relaxed = true)
         val clock = mockk<Clock>()

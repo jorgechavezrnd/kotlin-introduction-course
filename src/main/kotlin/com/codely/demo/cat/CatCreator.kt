@@ -16,21 +16,34 @@ class CatCreator(val reader: Reader, val writer: Writer, val clock: Clock, priva
         val origin = reader.read()
         writer.write("Is your cat vaccinated?")
         val vaccinated = reader.read()
+        writer.write("What is the color of your cat?")
+        val color = reader.read()
         writer.write("When did your cat birth?")
         val birthDate = reader.read()
 
-        if (name.isNullOrBlank() || name.isEmpty() || origin.isNullOrEmpty() || origin.isBlank() || vaccinated.isNullOrEmpty() || vaccinated.isBlank() || birthDate.isNullOrEmpty() || birthDate.isBlank()) {
+        if (name.isNullOrBlank() || name.isEmpty() || origin.isNullOrEmpty() || origin.isBlank() || vaccinated.isNullOrEmpty() || vaccinated.isBlank() || birthDate.isNullOrEmpty() || birthDate.isBlank() || color.isNullOrEmpty() || color.isBlank()) {
             throw IllegalArgumentException()
         }
 
-        val cat = Cat(
-            id = UUID.fromString(id),
-            name = name,
-            origin = origin,
-            vaccinated = vaccinated.toBoolean(),
-            birthDate = LocalDate.parse(birthDate),
-            createdAt = clock.now(),
-        )
+        val cat = if (vaccinated.toBoolean()) {
+            Cat.vaccinatedWith(
+                id = UUID.fromString(id),
+                name = name,
+                origin = origin,
+                birthDate = LocalDate.parse(birthDate),
+                color = color,
+                createdAt = clock.now(),
+            )
+        } else {
+            Cat.notVaccinatedWith(
+                id = UUID.fromString(id),
+                name = name,
+                origin = origin,
+                birthDate = LocalDate.parse(birthDate),
+                color = color,
+                createdAt = clock.now(),
+            )
+        }
 
         repository.save(cat)
 

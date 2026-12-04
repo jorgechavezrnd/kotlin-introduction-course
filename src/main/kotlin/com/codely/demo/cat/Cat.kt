@@ -9,14 +9,27 @@ data class Cat(
     val origin: String,
     val vaccinated: Boolean,
     val birthDate: LocalDate,
+    val color: Color,
     val createdAt: LocalDate,
 ) {
+    enum class Color {
+        BLACK,
+        RED,
+        CINNAMON,
+        BLUE,
+        CREAM,
+        LILAC,
+        FAWN,
+        WHITE,
+    }
+
     companion object {
         fun vaccinatedWith(
             id: UUID,
             name: String,
             origin: String,
             birthDate: LocalDate,
+            color: String,
             createdAt: LocalDate,
         ) = Cat(
             id = id,
@@ -24,6 +37,7 @@ data class Cat(
             origin = origin,
             vaccinated = true,
             birthDate = birthDate,
+            color = Color.valueOf(color.uppercase()),
             createdAt = createdAt,
         )
 
@@ -32,6 +46,7 @@ data class Cat(
             name: String,
             origin: String,
             birthDate: LocalDate,
+            color: String,
             createdAt: LocalDate,
         ) = Cat(
             id = id,
@@ -39,6 +54,7 @@ data class Cat(
             origin = origin,
             vaccinated = false,
             birthDate = birthDate,
+            color = Color.valueOf(color.uppercase()),
             createdAt = createdAt,
         )
     }
