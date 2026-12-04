@@ -1,4 +1,4 @@
-package com.codely.demo
+package com.codely.demo.shared
 
 import java.time.LocalDate
 

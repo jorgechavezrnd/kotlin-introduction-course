@@ -1,4 +1,4 @@
-package com.codely.demo
+package com.codely.demo.shared
 
 class Reader {
     fun read() = readlnOrNull()
