@@ -3,45 +3,29 @@ package com.codely.demo.cat
 import com.codely.demo.shared.Clock
 import com.codely.demo.shared.Reader
 import com.codely.demo.shared.Writer
-import java.time.LocalDate
-import java.util.UUID
 
 class CatCreator(val reader: Reader, val writer: Writer, val clock: Clock, private val repository: CatRepository) {
     fun create(): Cat {
-        val id = obtainInput("Please enter an id for your cat")
-        val name = Name.from(obtainInput("Please enter the name of your cat"))
-        val origin = obtainInput("Please enter where your cat came from")
-        val vaccinated = obtainInput("Is your cat vaccinated?")
-        val color = obtainInput("What is the color of your cat?")
-        val birthDate = obtainInput("When did your cat birth?")
+        val id = Cat.Id.from(obtainInput("Please enter an id for your cat"))
+        val name = Cat.Name.from(obtainInput("Please enter the name of your cat"))
+        val origin = Cat.Origin.from(obtainInput("Please enter where your cat came from"))
+        val vaccinated = Cat.Vaccinated.from(obtainInput("Is your cat vaccinated?"))
+        val color = Cat.Color.from(obtainInput("What is the color of your cat?"))
+        val birthDate = Cat.BirthDate.from(obtainInput("When did your cat birth?"))
 
-        if (origin.isNullOrEmpty() || origin.isBlank()) {
-            throw InvalidOrigin(origin)
+        return Cat.from(
+            id = id,
+            name = name,
+            origin = origin,
+            birthDate = birthDate,
+            color = color,
+            vaccinated = vaccinated,
+            createdAt = clock.now(),
+        ).apply {
+            repository.save(this)
+        }.also {
+            writer.write("Your cat has been successfully created $it")
         }
-
-        val cat = if (vaccinated.toBoolean()) {
-            Cat.vaccinatedWith(
-                id = UUID.fromString(id),
-                name = name.value,
-                origin = origin,
-                birthDate = LocalDate.parse(birthDate),
-                color = Cat.Color.from(color).name,
-                createdAt = clock.now(),
-            )
-        } else {
-            Cat.notVaccinatedWith(
-                id = UUID.fromString(id),
-                name = name.value,
-                origin = origin,
-                birthDate = LocalDate.parse(birthDate),
-                color = Cat.Color.from(color).name,
-                createdAt = clock.now(),
-            )
-        }
-
-        repository.save(cat)
-
-        return cat
     }
 
     private fun obtainInput(message: String) = writer.write(message).run { reader.read() }

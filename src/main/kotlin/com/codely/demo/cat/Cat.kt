@@ -1,15 +1,18 @@
 package com.codely.demo.cat
 
+import com.codely.demo.shared.AgeCalculator
 import java.time.LocalDate
+import java.time.format.DateTimeParseException
 import java.util.UUID
 
 data class Cat(
-    val id: UUID,
-    val name: String,
-    val origin: String,
-    val vaccinated: Boolean,
-    val birthDate: LocalDate,
+    val id: Id,
+    val name: Name,
+    val origin: Origin,
+    val vaccinated: Vaccinated,
+    val birthDate: BirthDate,
     val color: Color,
+    val age: Int,
     val createdAt: LocalDate,
 ) {
     enum class Color {
@@ -24,47 +27,90 @@ data class Cat(
         ;
 
         companion object {
-            fun from(value: String?) = if (value.isNullOrBlank() || value.isEmpty()) {
+            fun from(value: String?) = if (value.isNullOrBlank() || value.isEmpty() || !isValid(value)) {
                 throw InvalidColor(value)
             } else {
                 valueOf(value.uppercase())
             }
+
+            private fun isValid(value: String): Boolean = entries.map { it.name }.contains(value.uppercase())
         }
     }
 
     companion object {
-        fun vaccinatedWith(
-            id: UUID,
-            name: String,
-            origin: String,
-            birthDate: LocalDate,
-            color: String,
+        fun from(
+            id: Id,
+            name: Name,
+            origin: Origin,
+            birthDate: BirthDate,
+            color: Color,
+            vaccinated: Vaccinated,
             createdAt: LocalDate,
         ) = Cat(
             id = id,
             name = name,
             origin = origin,
-            vaccinated = true,
+            vaccinated = vaccinated,
             birthDate = birthDate,
-            color = Color.valueOf(color.uppercase()),
+            color = color,
+            age = AgeCalculator.calculate(birthDate.value, createdAt).years,
             createdAt = createdAt,
         )
+    }
 
-        fun notVaccinatedWith(
-            id: UUID,
-            name: String,
-            origin: String,
-            birthDate: LocalDate,
-            color: String,
-            createdAt: LocalDate,
-        ) = Cat(
-            id = id,
-            name = name,
-            origin = origin,
-            vaccinated = false,
-            birthDate = birthDate,
-            color = Color.valueOf(color.uppercase()),
-            createdAt = createdAt,
-        )
+    data class Id(val value: UUID) {
+        companion object {
+            fun from(value: String?) = try {
+                Id(UUID.fromString(value))
+            } catch (exception: Throwable) {
+                throw InvalidId(value)
+            }
+        }
+    }
+
+    data class Name(val value: String) {
+        companion object {
+            fun from(value: String?) = if (value.isNullOrBlank() || value.isEmpty()) {
+                throw InvalidName(value)
+            } else {
+                Name(value)
+            }
+        }
+    }
+
+    data class Origin(val value: String) {
+        companion object {
+            fun from(value: String?) = if (value.isNullOrEmpty() || value.isBlank()) {
+                throw InvalidOrigin(value)
+            } else {
+                Origin(value)
+            }
+        }
+    }
+
+    data class Vaccinated(val value: Boolean) {
+        companion object {
+            fun from(value: String?) = if (value.isNullOrBlank() || value.isEmpty() || !isValid(value)) {
+                throw InvalidVaccinated(value)
+            } else {
+                Vaccinated(value.toBoolean())
+            }
+
+            private fun isValid(value: String) = listOf("true", "false").contains(value.lowercase())
+        }
+    }
+
+    data class BirthDate(val value: LocalDate) {
+        companion object {
+            fun from(value: String?) = if (value.isNullOrBlank() || value.isEmpty()) {
+                throw InvalidBirthDate(value)
+            } else {
+                try {
+                    BirthDate(LocalDate.parse(value))
+                } catch (e: DateTimeParseException) {
+                    throw InvalidBirthDate(value)
+                }
+            }
+        }
     }
 }
