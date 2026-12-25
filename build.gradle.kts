@@ -25,6 +25,8 @@ dependencies {
     implementation(platform("org.http4k:http4k-bom:6.61.0.0"))
     implementation("org.http4k:http4k-core")
     implementation("org.json:json:20261213")
+    implementation(platform("org.jetbrains.kotlinx:kotlinx-coroutines-bom:1.11.0"))
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core")
 
     testImplementation("org.jetbrains.kotlin:kotlin-test")
     testImplementation("io.mockk:mockk:1.14.13")

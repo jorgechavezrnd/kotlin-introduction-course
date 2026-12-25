@@ -6,9 +6,6 @@ import com.codely.demo.shared.Writer
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.unmockkAll
-import org.http4k.core.HttpHandler
-import org.http4k.core.Response
-import org.http4k.core.Status
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
@@ -29,12 +26,6 @@ internal class CatCreatorTest {
     @AfterEach
     fun tearDown() {
         unmockkAll()
-    }
-
-    private fun searcherReturning(body: String): BreedSearcher {
-        val client = mockk<HttpHandler>()
-        every { client(any()) } returns Response(Status.OK).body(body)
-        return BreedSearcher(HttpBreedClient(client, apiKey = null))
     }
 
     @Test
@@ -240,30 +231,5 @@ internal class CatCreatorTest {
 
         val creator = CatCreator(reader, writer, clock, repository, searcherReturning(BREEDS_RESPONSE))
         assertThrows<InvalidBreed> { creator.create() }
-    }
-
-    private companion object {
-        const val EMPTY_BREEDS = "[]"
-        val BREEDS_RESPONSE = """
-            [{
-                "alt_names": "",
-                "experimental": 0,
-                "hairless": 0,
-                "hypoallergenic": 0,
-                "id": "abys",
-                "life_span": "14 - 15",
-                "name": "Abyssinian",
-                "natural": 1,
-                "origin": "Egypt",
-                "rare": 0,
-                "reference_image_id": null,
-                "rex": 0,
-                "short_legs": 0,
-                "suppressed_tail": 0,
-                "temperament": "Active, Energetic, Independent, Intelligent, Gentle",
-                "weight_imperial": "7  -  10",
-                "wikipedia_url": "https://en.wikipedia.org/wiki/Abyssinian_(cat)"
-            }]
-        """.trimIndent()
     }
 }

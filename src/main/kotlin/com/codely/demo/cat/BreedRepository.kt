@@ -1,11 +1,5 @@
 package com.codely.demo.cat
 
-import org.json.JSONArray
-
-interface BreedClient {
-    fun findAll(): JSONArray
-}
-
 interface BreedRepository {
     fun findAll(): List<String>
 }
