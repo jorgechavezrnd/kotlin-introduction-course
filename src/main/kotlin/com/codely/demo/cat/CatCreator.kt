@@ -11,7 +11,7 @@ class CatCreator(val reader: Reader, val writer: Writer, val clock: Clock, priva
         val origin = Cat.Origin.from(obtainInput("Please enter where your cat came from"))
         val vaccinated = Cat.Vaccinated.from(obtainInput("Is your cat vaccinated? (yes/no)"))
         val color = Cat.Color.from(obtainInput("What is the color of your cat?"))
-        val birthDate = Cat.BirthDate.from(obtainInput("When did your cat birth?"))
+        val birthDate = Cat.BirthDate.from(obtainInput("When did your cat birth <yyyy-MM-dd>?"))
         val breed = obtainBreed()
 
         return Cat.from(
