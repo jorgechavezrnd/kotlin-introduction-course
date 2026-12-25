@@ -14,6 +14,7 @@ data class Cat(
     val color: Color,
     val age: Int,
     val createdAt: LocalDate,
+    val breed: Breed,
 ) {
     enum class Color {
         BLACK,
@@ -46,6 +47,7 @@ data class Cat(
             color: Color,
             vaccinated: Vaccinated,
             createdAt: LocalDate,
+            breed: Breed,
         ) = Cat(
             id = id,
             name = name,
@@ -55,6 +57,7 @@ data class Cat(
             color = color,
             age = AgeCalculator.calculate(birthDate.value, createdAt).years,
             createdAt = createdAt,
+            breed = breed,
         )
     }
 
@@ -93,10 +96,10 @@ data class Cat(
             fun from(value: String?) = if (value.isNullOrBlank() || value.isEmpty() || !isValid(value)) {
                 throw InvalidVaccinated(value)
             } else {
-                Vaccinated(value.toBoolean())
+                Vaccinated(value.lowercase() == "yes")
             }
 
-            private fun isValid(value: String) = listOf("true", "false").contains(value.lowercase())
+            private fun isValid(value: String) = listOf("yes", "no").contains(value.lowercase())
         }
     }
 
@@ -113,4 +116,6 @@ data class Cat(
             }
         }
     }
+
+    data class Breed(val value: String)
 }

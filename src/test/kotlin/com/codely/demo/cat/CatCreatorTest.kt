@@ -5,6 +5,11 @@ import com.codely.demo.shared.Reader
 import com.codely.demo.shared.Writer
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.unmockkAll
+import org.http4k.core.HttpHandler
+import org.http4k.core.Response
+import org.http4k.core.Status
+import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import java.time.LocalDate
@@ -14,11 +19,23 @@ internal class CatCreatorTest {
     private val id = "92efe4c8-fab9-4cb0-82d9-5c75eeca2dc1"
     private val name = "Mandarina"
     private val origin = "Shelter"
-    private val vaccinated = "true"
-    private val notVaccinated = "false"
+    private val vaccinated = "yes"
+    private val notVaccinated = "no"
     private val birthDate = "2019-01-01"
     private val color = "red"
     private val fixedDate = LocalDate.of(2021, 8, 31)
+    private val breed = "Abyssinian"
+
+    @AfterEach
+    fun tearDown() {
+        unmockkAll()
+    }
+
+    private fun searcherReturning(body: String): BreedSearcher {
+        val client = mockk<HttpHandler>()
+        every { client(any()) } returns Response(Status.OK).body(body)
+        return BreedSearcher(HttpBreedClient(client, apiKey = null))
+    }
 
     @Test
     fun `should create a vaccinated cat`() {
@@ -27,9 +44,9 @@ internal class CatCreatorTest {
         val clock = mockk<Clock>()
         val repository = InMemoryCatRepository()
         every { clock.now() } returns fixedDate
-        every { reader.read() } returns id andThen name andThen origin andThen vaccinated andThen color andThen birthDate
+        every { reader.read() } returns id andThen name andThen origin andThen vaccinated andThen color andThen birthDate andThen breed
 
-        val creator = CatCreator(reader, writer, clock, repository)
+        val creator = CatCreator(reader, writer, clock, repository, searcherReturning(BREEDS_RESPONSE))
         creator.create()
 
         val expectedCat = Cat.from(
@@ -40,6 +57,7 @@ internal class CatCreatorTest {
             birthDate = Cat.BirthDate.from(birthDate),
             vaccinated = Cat.Vaccinated(true),
             createdAt = fixedDate,
+            breed = Cat.Breed(breed),
         )
 
         assertEquals(
@@ -57,9 +75,9 @@ internal class CatCreatorTest {
         val clock = mockk<Clock>()
         val repository = InMemoryCatRepository()
         every { clock.now() } returns fixedDate
-        every { reader.read() } returns id andThen name andThen origin andThen notVaccinated andThen color andThen birthDate
+        every { reader.read() } returns id andThen name andThen origin andThen notVaccinated andThen color andThen birthDate andThen breed
 
-        val creator = CatCreator(reader, writer, clock, repository)
+        val creator = CatCreator(reader, writer, clock, repository, searcherReturning(BREEDS_RESPONSE))
         creator.create()
 
         val expectedCat = Cat.from(
@@ -70,6 +88,7 @@ internal class CatCreatorTest {
             birthDate = Cat.BirthDate.from(birthDate),
             vaccinated = Cat.Vaccinated(false),
             createdAt = fixedDate,
+            breed = Cat.Breed(breed),
         )
 
         assertEquals(
@@ -89,7 +108,7 @@ internal class CatCreatorTest {
         every { clock.now() } returns fixedDate
         every { reader.read() } returns id andThen "" andThen origin andThen vaccinated andThen birthDate
 
-        val creator = CatCreator(reader, writer, clock, repository)
+        val creator = CatCreator(reader, writer, clock, repository, searcherReturning(EMPTY_BREEDS))
         assertThrows<InvalidName> { creator.create() }
     }
 
@@ -102,7 +121,7 @@ internal class CatCreatorTest {
         every { clock.now() } returns fixedDate
         every { reader.read() } returns id andThen "  " andThen origin andThen vaccinated andThen birthDate
 
-        val creator = CatCreator(reader, writer, clock, repository)
+        val creator = CatCreator(reader, writer, clock, repository, searcherReturning(EMPTY_BREEDS))
         assertThrows<InvalidName> { creator.create() }
     }
 
@@ -115,7 +134,7 @@ internal class CatCreatorTest {
         every { clock.now() } returns fixedDate
         every { reader.read() } returns id andThen name andThen "" andThen vaccinated andThen birthDate
 
-        val creator = CatCreator(reader, writer, clock, repository)
+        val creator = CatCreator(reader, writer, clock, repository, searcherReturning(EMPTY_BREEDS))
         assertThrows<InvalidOrigin> { creator.create() }
     }
 
@@ -128,7 +147,7 @@ internal class CatCreatorTest {
         every { clock.now() } returns fixedDate
         every { reader.read() } returns id andThen name andThen "  " andThen vaccinated andThen birthDate
 
-        val creator = CatCreator(reader, writer, clock, repository)
+        val creator = CatCreator(reader, writer, clock, repository, searcherReturning(EMPTY_BREEDS))
         assertThrows<InvalidOrigin> { creator.create() }
     }
 
@@ -141,7 +160,7 @@ internal class CatCreatorTest {
         every { clock.now() } returns fixedDate
         every { reader.read() } returns id andThen name andThen origin andThen vaccinated andThen "" andThen birthDate
 
-        val creator = CatCreator(reader, writer, clock, repository)
+        val creator = CatCreator(reader, writer, clock, repository, searcherReturning(EMPTY_BREEDS))
         assertThrows<InvalidColor> { creator.create() }
     }
 
@@ -154,7 +173,7 @@ internal class CatCreatorTest {
         every { clock.now() } returns fixedDate
         every { reader.read() } returns id andThen name andThen origin andThen vaccinated andThen " " andThen birthDate
 
-        val creator = CatCreator(reader, writer, clock, repository)
+        val creator = CatCreator(reader, writer, clock, repository, searcherReturning(EMPTY_BREEDS))
         assertThrows<InvalidColor> { creator.create() }
     }
 
@@ -167,7 +186,7 @@ internal class CatCreatorTest {
         every { clock.now() } returns fixedDate
         every { reader.read() } returns id andThen name andThen origin andThen vaccinated andThen "orange" andThen birthDate
 
-        val creator = CatCreator(reader, writer, clock, repository)
+        val creator = CatCreator(reader, writer, clock, repository, searcherReturning(EMPTY_BREEDS))
         assertThrows<InvalidColor> { creator.create() }
     }
 
@@ -180,7 +199,7 @@ internal class CatCreatorTest {
         every { clock.now() } returns fixedDate
         every { reader.read() } returns "1" andThen name andThen origin andThen vaccinated andThen color andThen birthDate
 
-        val creator = CatCreator(reader, writer, clock, repository)
+        val creator = CatCreator(reader, writer, clock, repository, searcherReturning(EMPTY_BREEDS))
         assertThrows<InvalidId> { creator.create() }
     }
 
@@ -193,7 +212,7 @@ internal class CatCreatorTest {
         every { clock.now() } returns fixedDate
         every { reader.read() } returns id andThen name andThen origin andThen "maybe" andThen color andThen birthDate
 
-        val creator = CatCreator(reader, writer, clock, repository)
+        val creator = CatCreator(reader, writer, clock, repository, searcherReturning(EMPTY_BREEDS))
         assertThrows<InvalidVaccinated> { creator.create() }
     }
 
@@ -206,7 +225,45 @@ internal class CatCreatorTest {
         every { clock.now() } returns fixedDate
         every { reader.read() } returns id andThen name andThen origin andThen vaccinated andThen color andThen "today"
 
-        val creator = CatCreator(reader, writer, clock, repository)
+        val creator = CatCreator(reader, writer, clock, repository, searcherReturning(EMPTY_BREEDS))
         assertThrows<InvalidBirthDate> { creator.create() }
+    }
+
+    @Test
+    fun `should fail creating a cat with invalid breed`() {
+        val reader = mockk<Reader>()
+        val writer = mockk<Writer>(relaxed = true)
+        val clock = mockk<Clock>()
+        val repository = InMemoryCatRepository()
+        every { clock.now() } returns fixedDate
+        every { reader.read() } returns id andThen name andThen origin andThen vaccinated andThen color andThen birthDate andThen "Invalid Breed"
+
+        val creator = CatCreator(reader, writer, clock, repository, searcherReturning(BREEDS_RESPONSE))
+        assertThrows<InvalidBreed> { creator.create() }
+    }
+
+    private companion object {
+        const val EMPTY_BREEDS = "[]"
+        val BREEDS_RESPONSE = """
+            [{
+                "alt_names": "",
+                "experimental": 0,
+                "hairless": 0,
+                "hypoallergenic": 0,
+                "id": "abys",
+                "life_span": "14 - 15",
+                "name": "Abyssinian",
+                "natural": 1,
+                "origin": "Egypt",
+                "rare": 0,
+                "reference_image_id": null,
+                "rex": 0,
+                "short_legs": 0,
+                "suppressed_tail": 0,
+                "temperament": "Active, Energetic, Independent, Intelligent, Gentle",
+                "weight_imperial": "7  -  10",
+                "wikipedia_url": "https://en.wikipedia.org/wiki/Abyssinian_(cat)"
+            }]
+        """.trimIndent()
     }
 }
